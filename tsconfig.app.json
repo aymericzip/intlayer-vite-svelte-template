@@ -1,4 +1,5 @@
 {
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
@@ -14,8 +15,19 @@
      * of JS in `.svelte` files.
      */
     "allowJs": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "checkJs": true,
     "moduleDetection": "force"
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte", ".intlayer/types/*.ts"]
+  "exclude": ["node_modules"],
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "db/**/*.ts",
+    "intlayer.config.ts",
+    "src/**/*.js",
+    "src/**/*.svelte",
+    ".intlayer/types/*.ts"
+  ]
 }

@@ -1,68 +1,37 @@
 <script lang="ts">
-import type { Locale } from 'intlayer';
-import { useIntlayer,
-  setupIntlayer,
- } from 'svelte-intlayer';
-import viteLogo from '/vite.svg';
-import svelteLogo from './assets/svelte.svg';
-import Counter from './lib/Counter.svelte';
-import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
+import { useIntlayer } from 'svelte-intlayer';
+import {MarkdownProvider} from 'svelte-intlayer/markdown';
+import {renderMarkdown, rootComponents} from './components/markdown/renderMarkdown';
+import Header from './components/layout/Header.svelte';
+import Hero from './components/layout/Hero.svelte';
+import ShowcaseHead from './components/layout/ShowcaseHead.svelte';
+import TableOfContents from './components/layout/TableOfContents.svelte';
+import FeatureCard from './components/ui/FeatureCard.svelte';
+import { featureCards } from './features/featureCards';
 
-export let locale: Locale;
-
-setupIntlayer()
-
-
-$: content = useIntlayer('app', locale);
+const cardIds=featureCards.map(({id})=>id);
+const showcase=useIntlayer('showcase');
 </script>
 
-<main>
-  <div class="locale-switcher-container">
-    <LocaleSwitcher currentLocale={locale} />
+<ShowcaseHead />
+
+<MarkdownProvider components={rootComponents} {renderMarkdown}>
+<div class="min-h-screen">
+  <Header />
+  <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+    <Hero featureCount={featureCards.length} />
+    <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside class="hidden border-e border-border lg:block">
+        <div class="sticky top-14 p-4"><TableOfContents {cardIds} /></div>
+      </aside>
+      <main class="min-w-0">
+        {#each featureCards as {Demo,...featureCard},index (featureCard.id)}
+         <FeatureCard index={index+1} total={featureCards.length} {...featureCard}><Demo /></FeatureCard>
+        {/each}
+      </main>
+    </div>
+    <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">{$showcase.footer}</footer>
   </div>
-    <div>
-    <a href="https://vite.dev" target="_blank" rel="noreferrer">
-      <img src={viteLogo} class="logo" alt={$content.viteLogoAlt.value} />
-    </a>
-    <a href="https://svelte.dev" target="_blank" rel="noreferrer">
-      <img src={svelteLogo} class="logo svelte" alt={$content.svelteLogoAlt.value} />
-    </a>
-  </div>
-  <h1><svelte:component this={$content.title} /></h1>
+</div>
 
-  <div class="card">
-    <Counter />
-  </div>
-
-  <p>
-    {$content.checkOut[0]} <a href="https://github.com/sveltejs/kit#readme" target="_blank" rel="noreferrer">SvelteKit</a>, {$content.checkOut[1]}
-  </p>
-
-  <p class="read-the-docs">
-    {$content.readTheDocs}
-  </p>
-</main>
-
-<style>
-  .locale-switcher-container {
-    position: absolute;
-    top: 1em;
-    right: 1em;
-  }
-
-  .logo {
-    height: 6em;
-    padding: 1.5em;
-    will-change: filter;
-    transition: filter 300ms;
-  }
-  .logo:hover {
-    filter: drop-shadow(0 0 2em #646cffaa);
-  }
-  .logo.svelte:hover {
-    filter: drop-shadow(0 0 2em #ff3e00aa);
-  }
-  .read-the-docs {
-    color: #888;
-  }
-</style>
+</MarkdownProvider>
