@@ -1,70 +1,43 @@
-# Intlayer showcase · Vite + Svelte
+# Svelte (Vite) + Intlayer template
 
-Every Intlayer feature in one Vite + Svelte 5 page (one card per feature, 19 locales),
-with `svelte-intlayer` and `vite-intlayer`. Port of `examples/vite-react-app`.
-Guide:
-[Intlayer with Vite and Svelte](https://intlayer.org/doc/environment/vite-and-svelte).
+A Svelte app ready to translate: 19 languages, one URL per language, and a live demo of each Intlayer feature with its code next to it.
 
-## Stack
+[Live demo](https://vite-svelte.intlayer.org) · [Setup guide](https://intlayer.org/doc/environment/vite-and-svelte) · [Intlayer on GitHub](https://github.com/aymericzip/intlayer)
 
-- Svelte 5.62, `@sveltejs/vite-plugin-svelte` 7.3, `svelte-check` 4.8
-- Vite 8, Tailwind CSS 4, Shiki 4, DOMPurify 3.5 (Markdown and HTML demos)
-- Intlayer: `svelte-intlayer`, `vite-intlayer`, `@intlayer/db` and
-  `@intlayer/analytics`
-- Compat adapters card: `@intlayer/svelte-i18n` (the svelte-i18n API: `$_`,
-  `$locale`, ICU messages)
-
-## Commands
+## Get started
 
 ```sh
-bun run dev           # Vite dev server on http://localhost:5173
-bun run build         # svelte-check, client, SSR renderer, then the 19 pre-rendered pages
-bun run check:svelte  # svelte-check, then the typecheck of the Node files
-bun run preview       # vite preview of dist on http://localhost:4173
-bun run start         # vite preview on 4173 behind `intlayer live` on http://localhost:3001
-bun run start:editor  # dev server with the visual editor (http://localhost:8000)
-bun run db:push       # push the Intlayer Database tables
-bun run db:seed       # create the demo blog posts
+git clone https://github.com/aymericzip/intlayer-vite-svelte-template.git my-app
+cd my-app
+npm install
+npm run dev
 ```
 
-## Environment
+Open <http://localhost:5173>.
 
-| Variable                                       | Used for                                                                                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SITE_URL`                                | Public origin, read at build time: canonical, `hreflang`, Open Graph, `sitemap.xml`, `robots.txt`. Default `http://localhost:4173` |
-| `INTLAYER_CLIENT_ID`, `INTLAYER_CLIENT_SECRET` | Project access key: visual editor, Live Content, analytics, database. Each card explains what to do without it                     |
-| `OPENAI_API_KEY`                               | `ai` block of `intlayer.config.ts` (AI commands of the CLI)                                                                        |
+## Make it yours
 
-## How it is built
+| To                       | Do this                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Change a text            | Edit [`src/components/showcase.content.ts`](./src/components/showcase.content.ts), or any other `*.content` file |
+| Add or remove a language | Edit `locales` in [`intlayer.config.ts`](./intlayer.config.ts)                                                   |
+| Translate missing texts  | `npx intlayer fill` ([AI provider setup](https://intlayer.org/doc/concept/cli/fill))                             |
+| Edit texts in the page   | `npm run start:editor`, then open <http://localhost:8000>                                                        |
 
-| Concern            | Where                                                                                                                           |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Locale routes      | `src/Router.svelte`: a locale home renders `App`, any other path `NotFound` in its prefix locale; no routing library            |
-| Page               | `src/App.svelte` and one folder per card in `src/features/` (list in `featureCards.ts`)                                         |
-| Localized `<head>` | `src/components/layout/ShowcaseHead.svelte` in `<svelte:head>`, driven by `$locale`                                             |
-| Pre-rendering      | `src/entry-server.ts` (`render` of `svelte/server`, its `head` injected) and `scripts/prerender.ts`                             |
-| Sitemap and robots | `src/utils/seoFiles.ts`, written into `dist` by the pre-render                                                                  |
-| 404 page           | `layout/NotFound.svelte`, `noindex` in `NotFoundHead.svelte`; pre-rendered to `dist/404.html`, `dist/<locale>/404.html` (below) |
-| Locale switch      | `useLocaleSwitch.ts` calls `pushState` to keep the cards mounted. `Router.svelte` handles Back and Forward                      |
-| Local services     | `scripts/localServices.ts`: `/_intlayer/events` and the Studio health check, without the live proxy                             |
-| Compat adapters    | `src/features/compat/`; the build detects the installed adapters                                                                |
+The database, live content and analytics demos need an access key from [Intlayer Studio](https://studio.intlayer.org), set in `INTLAYER_CLIENT_ID` and `INTLAYER_CLIENT_SECRET`.
 
-404 on a static host: Netlify, Vercel and GitHub Pages serve `dist/404.html`
-with status 404 for any missing URL; Cloudflare Pages serves the nearest one,
-so `/fr/nope` gets `dist/fr/404.html`. Either way the page is in the locale of
-the URL: `main.ts` hydrates only the page pre-rendered for that URL
-(`data-prerendered-path`), else it removes the pre-rendered head tags and
-mounts. `vite preview` has no 404 page: it answers an unknown path with
-`index.html` and status 200, then the client mounts the localized 404 and its
-`noindex`. The 404 pages are not in `sitemap.xml`.
+## Why Intlayer
 
-Pitfalls:
+- Each component keeps its texts in a file beside it, and TypeScript flags a missing or misspelled key.
+- The build leaves out the texts your app never reads, so pages stay light.
+- Missing translations are filled by the AI provider you choose, with your own key.
+- Teammates can edit texts directly in the page with the free visual editor.
 
-- `index.html` must have no `<title>`: it comes from `<svelte:head>`, and the
-  pre-render refuses a duplicate.
-- A locale switch uses `pushState` so the browser keeps the hash without
-  jumping back to its target.
-- `ssr.noExternal: ['svelte-intlayer']`: Vite compiles the package's Svelte
-  components into the SSR renderer.
-- Prefer `$content.field` reads. oxfmt skips `.svelte` files.
-- Run the pre-render with Node, not Bun (ICU differences break hydration).
+[Read more about Intlayer](https://intlayer.org/doc/why)
+
+## Going further
+
+- [Step-by-step guide](https://intlayer.org/doc/environment/vite-and-svelte)
+- [Everything a content file can do](https://intlayer.org/doc/concept/content)
+- [Configuration options](https://intlayer.org/doc/concept/configuration)
+- [Discord](https://discord.gg/7uxamYVeCk) for questions, [GitHub issues](https://github.com/aymericzip/intlayer/issues) for bugs
